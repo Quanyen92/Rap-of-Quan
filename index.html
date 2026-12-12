@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1017">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rạp Mini">
+<title>Rạp Mini</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: một cột, lưới poster 3 cột trên điện thoại, trang chi tiết trượt phủ lên danh sách */
+  --bg:#0d1017;
+  --surface:#151a24;
+  --surface-2:#1e2532;
+  --line:#2b3344;
+  --text:#e8ebf1;
+  --muted:#98a2b5;
+  --accent:#f0b35a;
+  --accent-ink:#2a1a03;
+  --danger:#ff8a8a;
+  --font:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --gx:max(16px,env(safe-area-inset-left,0px));
+  --gx2:max(16px,env(safe-area-inset-right,0px));
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font:400 15px/1.5 var(--font);min-height:100dvh;padding-bottom:env(safe-area-inset-bottom,0px)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+img{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.wrap{padding-left:var(--gx);padding-right:var(--gx2)}
+
+/* Đầu trang */
+.head{display:flex;align-items:center;gap:12px;padding-top:calc(env(safe-area-inset-top,0px) + 12px);padding-bottom:10px}
+.brand{font-weight:800;font-size:19px;letter-spacing:-.01em;white-space:nowrap}
+.brand span{color:var(--accent);margin-left:3px}
+.search{position:relative;flex:1;min-width:0;margin:0}
+.search svg{position:absolute;left:13px;top:50%;width:16px;height:16px;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.search input{width:100%;height:40px;padding:0 14px 0 38px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:16px}
+.search input::placeholder{color:var(--muted)}
+
+.tabs{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs-in{display:flex;gap:6px;overflow-x:auto;padding:8px var(--gx2) 8px var(--gx);scrollbar-width:none}
+.tabs-in::-webkit-scrollbar{display:none}
+.tab{flex:none;padding:7px 13px;border-radius:999px;border:1px solid transparent;font-size:14px;font-weight:500;color:var(--muted);white-space:nowrap}
+.tab[aria-current="page"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+
+main{padding-top:16px;padding-bottom:24px;min-height:60dvh}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:2px 0 12px}
+.sec-head h1,.sec-head h2{margin:0;font-size:18px;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+.sec-head button{background:none;border:0;padding:0;color:var(--muted);font-size:13px}
+
+/* Lưới poster */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:18px 10px}
+.card{display:block;min-width:0}
+.poster{position:relative;aspect-ratio:2/3;overflow:hidden;border-radius:10px;border:1px solid var(--line);background:linear-gradient(160deg,var(--surface-2),var(--surface))}
+.poster::before{content:attr(data-i);position:absolute;inset:0;display:grid;place-items:center;font-size:34px;font-weight:800;color:var(--line)}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.badge,.q{position:absolute;max-width:calc(100% - 12px);padding:2px 7px;border-radius:6px;font-size:11px;font-weight:700;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{left:6px;bottom:6px;background:var(--accent);color:var(--accent-ink)}
+.q{right:6px;top:6px;background:rgba(13,16,23,.78);color:var(--text);font-weight:600}
+.card .title{margin-top:8px;font-size:13px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .sub{margin-top:2px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.rail{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin:0 calc(-1 * var(--gx2)) 22px calc(-1 * var(--gx));padding:0 var(--gx2) 4px var(--gx)}
+.rail::-webkit-scrollbar{display:none}
+.rail .card{flex:0 0 112px;scroll-snap-align:start}
+
+/* Đang tải */
+.sk .poster,.sk .line{background:linear-gradient(100deg,var(--surface) 30%,var(--surface-2) 50%,var(--surface) 70%);background-size:300% 100%;animation:sh 1.4s linear infinite}
+.sk .poster::before{content:none}
+.sk .line{height:12px;width:80%;margin-top:10px;border-radius:6px}
+@keyframes sh{from{background-position:100% 0}to{background-position:0 0}}
+
+/* Nút và thông báo */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:600}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.foot{display:grid;justify-items:center;gap:12px;padding:22px 0 8px;text-align:center}
+.note{margin:0;max-width:36ch;color:var(--muted);font-size:14px}
+.note.err{color:var(--danger)}
+.note-foot{padding-top:8px;padding-bottom:28px;color:var(--muted);font-size:12px;line-height:1.6}
+
+/* Trang chi tiết */
+#film{position:fixed;inset:0;z-index:50;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+.bar{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top,0px) + 6px) var(--gx2) 6px var(--gx);background:var(--bg)}
+.bar h2{flex:1;min-width:0;margin:0;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ibtn{display:grid;place-items:center;flex:none;width:40px;height:40px;border:0;border-radius:50%;background:transparent}
+.ibtn:active{background:var(--surface-2)}
+.ibtn svg{width:22px;height:22px}
+.ibtn.on svg{fill:var(--accent);stroke:var(--accent)}
+
+.player{position:relative;width:100%;aspect-ratio:16/9;background:#000 center/cover no-repeat}
+.player.idle::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.5)}
+.player iframe,.player video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.play{position:absolute;inset:0;z-index:1;display:grid;place-items:center;width:68px;height:68px;margin:auto;border:0;border-radius:50%;background:var(--accent);color:var(--accent-ink)}
+.play svg{width:28px;height:28px;margin-left:3px}
+.pmsg{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:10px;padding:16px;text-align:center;font-size:14px;color:var(--muted)}
+
+.fbody{display:grid;gap:20px;padding:14px var(--gx2) 48px var(--gx)}
+.fbody>*{min-width:0}
+.now{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.now small{display:block;font-size:12px;color:var(--muted)}
+.now b{font-size:15px}
+.seg{display:flex;gap:6px;flex:none}
+.seg button{height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:13px;font-weight:600}
+.seg button:disabled{opacity:.4;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:6px 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:13px;font-weight:500}
+.chip[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:transparent;font-weight:600}
+.label{margin:0 0 8px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.eps{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px;max-height:272px;overflow-y:auto;padding:2px}
+.ep{height:40px;padding:0 6px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ep[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.link{display:inline-block;padding:0;border:0;background:none;color:var(--accent);font-size:14px;font-weight:600}
+a.link{margin-top:2px}
+
+.tb h1{margin:0;font-size:22px;line-height:1.25;font-weight:800;letter-spacing:-.015em;text-wrap:balance}
+.tb p{margin:4px 0 0;font-size:14px;color:var(--muted)}
+.facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.fact{padding:3px 10px;border-radius:6px;background:var(--surface-2);font-size:12px;font-weight:600}
+.desc{margin:0;font-size:14px;line-height:1.65;color:#c6ccd8;white-space:pre-line}
+.desc.clamp{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0;font-size:14px}
+.dl dt{color:var(--muted)}
+.dl dd{margin:0;min-width:0;overflow-wrap:anywhere}
+
+@media (min-width:720px){
+  main,.head,.tabs-in,.note-foot{max-width:1100px;margin-left:auto;margin-right:auto}
+  #film>*{max-width:860px;margin-left:auto;margin-right:auto}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="wrap head">
+  <a class="brand" href="#home" aria-label="Trang chủ">Rạp<span>Mini</span></a>
+  <form class="search" id="searchForm" role="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Tìm phim, tên gốc…" enterkeyhint="search" autocomplete="off" aria-label="Tìm phim">
+  </form>
+</header>
+
+<nav class="tabs" aria-label="Danh mục"><div class="tabs-in" id="tabs"></div></nav>
+
+<main class="wrap" id="view"></main>
+
+<footer class="wrap note-foot">
+  Dữ liệu lấy từ API công khai của phim.nguonc.com. Rạp Mini chỉ hiển thị danh sách và nhúng trình phát của nguồn, không lưu trữ video.
+</footer>
+
+<div id="film" hidden role="dialog" aria-modal="true" aria-label="Chi tiết phim"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* Đổi địa chỉ này nếu nguồn phim đổi tên miền */
+const API_BASE = 'https://phim.nguonc.com/api';
+const HLS_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.17/hls.min.js';
+const PAGES_PER_LOAD = 2;
+
+const TABS = [
+  { id: 'home', label: 'Mới cập nhật' },
+  { id: 'list/phim-le', label: 'Phim lẻ' },
+  { id: 'list/phim-bo', label: 'Phim bộ' },
+  { id: 'list/tv-shows', label: 'TV Shows' },
+  { id: 'country/han-quoc', label: 'Hàn Quốc' },
+  { id: 'country/trung-quoc', label: 'Trung Quốc' },
+  { id: 'country/au-my', label: 'Âu Mỹ' },
+  { id: 'country/nhat-ban', label: 'Nhật Bản' },
+  { id: 'country/viet-nam', label: 'Việt Nam' },
+  { id: 'fav', label: 'Yêu thích' },
+  { id: 'history', label: 'Đã xem' }
+];
+
+const ICON = {
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+  heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-9-9.2C1.8 7.6 3.7 4.5 7 4.5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.3 0 5.2 3.1 4 6.3-2 4.8-9 9.2-9 9.2z"/></svg>',
+  play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 001.5.86l10.5-6.5a1 1 0 000-1.72L9.5 4.64A1 1 0 008 5.5z"/></svg>'
+};
+
+/* ---------- Tiện ích ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const safeUrl = u => (/^https?:\/\//i.test(String(u || '')) ? String(u) : '');
+const stripHtml = h => { const d = new DOMParser().parseFromString(String(h || ''), 'text/html'); return (d.body.textContent || '').trim(); };
+const initial = n => (Array.from(String(n || '')).find(c => /\S/.test(c)) || '•').toUpperCase();
+const epLabel = n => { n = String(n == null ? '' : n).trim(); if (!n) return 'Tập ?'; return /^\d+$/.test(n) ? 'Tập ' + n : n; };
+const thumbOf = m => safeUrl(m.thumb_url) || safeUrl(m.poster_url);
+const backdropOf = m => safeUrl(m.poster_url) || safeUrl(m.thumb_url);
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* bỏ qua */ } }
+};
+
+/* ---------- Gọi API ---------- */
+const cache = new Map();
+async function api(path) {
+  const url = API_BASE + path;
+  const hit = cache.get(url);
+  if (hit && Date.now() - hit.t < 60000) return hit.d;
+  let res;
+  try { res = await fetch(url); }
+  catch (e) { const err = new Error('network'); err.kind = 'network'; throw err; }
+  if (res.status === 404) { const err = new Error('404'); err.kind = 'notfound'; throw err; }
+  if (!res.ok) { const err = new Error('HTTP ' + res.status); err.kind = 'http'; err.status = res.status; throw err; }
+  let data;
+  try { data = await res.json(); }
+  catch (e) { const err = new Error('json'); err.kind = 'http'; throw err; }
+  cache.set(url, { t: Date.now(), d: data });
+  return data;
+}
+const withPage = (ep, p) => ep + (ep.includes('?') ? '&' : '?') + 'page=' + p;
+const pickItems = d => (d && (Array.isArray(d.items) ? d.items : (d.data && Array.isArray(d.data.items) ? d.data.items : (Array.isArray(d.data) ? d.data : [])))) || [];
+function errText(e) {
+  if (e && e.kind === 'notfound') return 'Không tìm thấy nội dung này.';
+  if (e && e.kind === 'http') return 'Nguồn phim đang gặp sự cố' + (e.status ? ' (mã ' + e.status + ')' : '') + '. Thử lại sau ít phút.';
+  return 'Không kết nối được tới nguồn phim. Kiểm tra mạng rồi thử lại. Nếu bạn mở file này trong khung xem trước của ứng dụng khác, hãy mở bằng Safari hoặc Chrome.';
+}
+
+/* ---------- Thẻ phim ---------- */
+const norm = it => ({
+  slug: it.slug,
+  name: it.name || it.original_name || it.slug,
+  thumb: thumbOf(it),
+  badge: String(it.current_episode || '').trim(),
+  sub: it.original_name || '',
+  q: String(it.quality || '').trim()
+});
+const cardHtml = n => '<a class="card" href="#film/' + encodeURIComponent(n.slug) + '">' +
+  '<div class="poster" data-i="' + esc(initial(n.name)) + '">' +
+  (n.thumb ? '<img src="' + esc(n.thumb) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">' : '') +
+  (n.badge ? '<span class="badge">' + esc(n.badge) + '</span>' : '') +
+  (n.q ? '<span class="q">' + esc(n.q) + '</span>' : '') +
+  '</div><div class="title">' + esc(n.name) + '</div>' +
+  (n.sub ? '<div class="sub">' + esc(n.sub) + '</div>' : '') + '</a>';
+const SK = '<div class="card sk" aria-hidden="true"><div class="poster"></div><div class="line"></div></div>';
+
+/* Ảnh lỗi thì bỏ ảnh, để chữ cái đầu hiện ra */
+document.addEventListener('error', e => { const t = e.target; if (t && t.tagName === 'IMG') t.remove(); }, true);
+
+/* ---------- Màn hình danh sách ---------- */
+const view = $('#view');
+let listKey = null;
+let listToken = 0;
+let io = null;
+
+function mountList(opt) {
+  const token = ++listToken;
+  if (io) io.disconnect();
+  const st = { page: 0, total: null, seen: new Set(), loading: false, done: false, error: false };
+  view.innerHTML = (opt.continueRow ? '<div id="cont"></div>' : '') +
+    '<div class="sec-head"><h1>' + esc(opt.title) + '</h1></div><div class="grid" id="grid"></div><div class="foot" id="foot"></div>';
+  if (opt.continueRow) refreshContinue();
+  const grid = $('#grid'), foot = $('#foot');
+  io = new IntersectionObserver(es => {
+    if (es.some(e => e.isIntersecting) && !st.loading && !st.done && !st.error) load();
+  }, { rootMargin: '600px' });
+
+  async function load() {
+    if (st.loading) return;
+    st.loading = true; st.error = false;
+    foot.innerHTML = '';
+    grid.insertAdjacentHTML('beforeend', SK.repeat(st.page === 0 ? 9 : 3));
+    const pages = [];
+    for (let i = 1; i <= PAGES_PER_LOAD; i++) {
+      const p = st.page + i;
+      if (st.total && p > st.total) break;
+      pages.push(p);
+    }
+    const res = await Promise.allSettled(pages.map(p => api(withPage(opt.endpoint, p))));
+    if (token !== listToken) return;
+    grid.querySelectorAll('.sk').forEach(e => e.remove());
+    let failed = null, lastLen = 0;
+    for (let i = 0; i < res.length; i++) {
+      const r = res[i];
+      if (r.status === 'rejected') { failed = r.reason; break; }
+      const d = r.value;
+      const items = pickItems(d);
+      const pg = (d && (d.paginate || d.pagination)) || {};
+      const tp = Number(pg.total_page || pg.total_pages || pg.last_page);
+      if (tp) st.total = tp;
+      st.page = pages[i];
+      lastLen = items.length;
+      let html = '';
+      for (const it of items) {
+        if (!it || !it.slug || st.seen.has(it.slug)) continue;
+        st.seen.add(it.slug);
+        html += cardHtml(norm(it));
+      }
+      grid.insertAdjacentHTML('beforeend', html);
+      if (!items.length) { st.done = true; break; }
+    }
+    st.loading = false;
+    if (st.total ? st.page >= st.total : lastLen === 0) st.done = true;
+    if (failed) {
+      if (failed.kind === 'notfound') {
+        st.done = true;
+        if (!st.seen.size) foot.innerHTML = '<p class="note">Mục này hiện chưa có phim.</p>';
+      } else {
+        st.error = true;
+        foot.innerHTML = '<p class="note err">' + esc(errText(failed)) + '</p><button class="btn" id="retry">Thử lại</button>';
+        $('#retry').onclick = () => { st.error = false; load(); };
+      }
+    } else if (!st.seen.size) {
+      st.done = true;
+      foot.innerHTML = '<p class="note">Không tìm thấy phim nào.</p>';
+    } else if (!st.done) {
+      foot.innerHTML = '<button class="btn" id="more">Xem thêm</button>';
+      const more = $('#more');
+      more.onclick = load;
+      io.disconnect();
+      io.observe(more);
+    }
+  }
+  load();
+}
+
+function mountLocal(title, items, emptyText, clearKey) {
+  listToken++;
+  if (io) io.disconnect();
+  view.innerHTML = '<div class="sec-head"><h1>' + esc(title) + '</h1>' +
+    (items.length && clearKey ? '<button id="clear">Xóa tất cả</button>' : '') + '</div>' +
+    (items.length ? '<div class="grid">' + items.map(cardHtml).join('') + '</div>' : '<p class="note">' + esc(emptyText) + '</p>');
+  const c = $('#clear');
+  if (c) c.onclick = () => { store.set(clearKey, []); mountLocal(title, [], emptyText, clearKey); };
+}
+
+function refreshContinue() {
+  const box = $('#cont');
+  if (!box) return;
+  const h = store.get('rm_hist', []).slice(0, 12);
+  box.innerHTML = h.length
+    ? '<div class="sec-head"><h2>Tiếp tục xem</h2></div><div class="rail">' + h.map(cardHtml).join('') + '</div>'
+    : '';
+}
+
+/* ---------- Trang chi tiết và trình phát ---------- */
+const film = $('#film');
+let cur = null;
+let openSlug = null;
+let filmToken = 0;
+let playToken = 0;
+let hls = null;
+let hlsPromise = null;
+let navCount = 0;
+
+function loadHls() {
+  if (window.Hls) return Promise.resolve();
+  if (!hlsPromise) {
+    hlsPromise = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = HLS_SRC; s.onload = resolve; s.onerror = () => { hlsPromise = null; reject(new Error('hls')); };
+      document.head.appendChild(s);
+    });
+  }
+  return hlsPromise;
+}
+
+function stopPlayer() {
+  if (hls) { try { hls.destroy(); } catch (e) { /* bỏ qua */ } hls = null; }
+  const p = $('#player');
+  if (p) {
+    const v = p.querySelector('video');
+    if (v) { try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) { /* bỏ qua */ } }
+    p.innerHTML = '';
+  }
+}
+
+function barHtml(title, withFav) {
+  return '<div class="bar"><button class="ibtn" id="back" aria-label="Quay lại">' + ICON.back + '</button><h2>' + esc(title) + '</h2>' +
+    (withFav ? '<button class="ibtn" id="fav" aria-label="Yêu thích" aria-pressed="false">' + ICON.heart + '</button>' : '') + '</div>';
+}
+
+function closeUi() {
+  if (navCount > 0) history.back();
+  else location.replace('#home');
+}
+
+async function openFilm(slug) {
+  if (openSlug === slug && !film.hidden) return;
+  openSlug = slug;
+  const my = ++filmToken;
+  playToken++;
+  stopPlayer();
+  film.hidden = false;
+  film.scrollTop = 0;
+  film.innerHTML = barHtml('Đang tải…', false) +
+    '<div class="sk"><div class="player" style="background:var(--surface)"></div></div>' +
+    '<div class="fbody"><div class="sk"><div class="line" style="width:60%;height:22px"></div><div class="line"></div><div class="line" style="width:90%"></div></div></div>';
+  $('#back').onclick = closeUi;
+  try {
+    const d = await api('/film/' + encodeURIComponent(slug));
+    if (my !== filmToken) return;
+    const m = d && (d.movie || d.data);
+    if (!m || !m.name) { const err = new Error('empty'); err.kind = 'notfound'; throw err; }
+    renderFilm(slug, m);
+  } catch (e) {
+    if (my !== filmToken) return;
+    film.innerHTML = barHtml('Không mở được phim', false) +
+      '<div class="fbody"><p class="note err">' + esc(errText(e)) + '</p><div><button class="btn" id="retry">Thử lại</button></div></div>';
+    $('#back').onclick = closeUi;
+    $('#retry').onclick = () => { openSlug = null; openFilm(slug); };
+  }
+}
+
+function closeFilm() {
+  if (film.hidden) return;
+  filmToken++; playToken++;
+  stopPlayer();
+  film.hidden = true;
+  film.innerHTML = '';
+  openSlug = null; cur = null;
+}
+
+function parseCats(c) {
+  const out = [];
+  if (!c || typeof c !== 'object') return out;
+  if (Array.isArray(c)) {
+    const list = c.map(x => x && x.name).filter(Boolean);
+    if (list.length) out.push({ name: 'Thể loại', list });
+    return out;
+  }
+  for (const g of Object.values(c)) {
+    if (!g) continue;
+    const gn = g.group && (g.group.name || g.group);
+    const list = (Array.isArray(g.list) ? g.list : []).map(x => x && x.name).filter(Boolean);
+    if (list.length) out.push({ name: typeof gn === 'string' ? gn : '', list });
+  }
+  return out;
+}
+
+function renderFilm(slug, m) {
+  const eps = (Array.isArray(m.episodes) ? m.episodes : []).filter(s => s && Array.isArray(s.items) && s.items.length);
+  const hist = store.get('rm_hist', []).find(x => x.slug === slug);
+  let sIdx = 0, eIdx = 0;
+  if (hist) {
+    const si = eps.findIndex(s => s.server_name === hist.server);
+    if (si >= 0) {
+      sIdx = si;
+      const ei = eps[si].items.findIndex(i => i.slug === hist.epSlug);
+      if (ei >= 0) eIdx = ei;
+    }
+  }
+  cur = { slug, m, eps, sIdx, eIdx, mode: null, playing: false };
+
+  const facts = [m.quality, m.language, m.time,
+    m.total_episodes ? m.total_episodes + ' tập' : '',
+    m.current_episode ? String(m.current_episode) : ''
+  ].map(x => String(x || '').trim()).filter((x, i, a) => x && a.indexOf(x) === i);
+  const desc = stripHtml(m.description);
+  const rows = [];
+  if (m.director) rows.push(['Đạo diễn', m.director]);
+  if (m.casts) rows.push(['Diễn viên', m.casts]);
+  for (const g of parseCats(m.category)) rows.push([g.name || 'Phân loại', g.list.join(', ')]);
+
+  film.innerHTML = barHtml(m.name, true) +
+    '<div class="player idle" id="player"></div>' +
+    '<div class="fbody">' +
+    (eps.length
+      ? '<div class="now"><div><small>Đang chọn</small><b id="now"></b></div><div class="seg"><button id="prev">‹ Trước</button><button id="next">Tiếp ›</button></div></div>' +
+        '<div id="alt"></div>' +
+        '<div class="chips" id="servers"></div>' +
+        '<div><p class="label">Danh sách tập</p><div class="eps" id="eps"></div></div>'
+      : '<p class="note">Phim này chưa có tập nào để phát.</p>') +
+    '<div class="tb"><h1>' + esc(m.name) + '</h1>' + (m.original_name ? '<p>' + esc(m.original_name) + '</p>' : '') +
+    (facts.length ? '<div class="facts">' + facts.map(f => '<span class="fact">' + esc(f) + '</span>').join('') + '</div>' : '') + '</div>' +
+    (desc ? '<div><p class="desc' + (desc.length > 180 ? ' clamp' : '') + '" id="desc">' + esc(desc) + '</p>' +
+      (desc.length > 180 ? '<button class="link" id="descBtn">Xem thêm</button>' : '') + '</div>' : '') +
+    (rows.length ? '<dl class="dl">' + rows.map(r => '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>').join('') + '</dl>' : '') +
+    '</div>';
+
+  const bd = backdropOf(m);
+  if (bd) $('#player').style.backgroundImage = 'url("' + bd.replace(/"/g, '%22') + '")';
+  $('#back').onclick = closeUi;
+  $('#fav').onclick = toggleFav;
+  syncFav();
+  const db = $('#descBtn');
+  if (db) db.onclick = () => {
+    const d = $('#desc'); const open = d.classList.toggle('clamp');
+    db.textContent = open ? 'Xem thêm' : 'Thu gọn';
+  };
+  if (!eps.length) { $('#player').innerHTML = '<div class="pmsg">Chưa có link phát cho phim này.</div>'; return; }
+
+  $('#prev').onclick = () => step(-1);
+  $('#next').onclick = () => step(1);
+  $('#servers').onclick = e => {
+    const b = e.target.closest('[data-s]'); if (!b) return;
+    const i = Number(b.dataset.s);
+    const slugNow = cur.eps[cur.sIdx].items[cur.eIdx].slug;
+    const ei = cur.eps[i].items.findIndex(x => x.slug === slugNow);
+    select(i, ei >= 0 ? ei : 0, cur.playing);
+  };
+  $('#eps').onclick = e => {
+    const b = e.target.closest('[data-e]'); if (!b) return;
+    select(cur.sIdx, Number(b.dataset.e), true);
+    film.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  $('#alt').onclick = e => {
+    const b = e.target.closest('[data-mode]'); if (!b) return;
+    cur.mode = b.dataset.mode; play();
+  };
+  renderServers(); renderEps(); updateNow(); setIdle();
+}
+
+function syncFav() {
+  const b = $('#fav'); if (!b || !cur) return;
+  const on = store.get('rm_fav', []).some(x => x.slug === cur.slug);
+  b.classList.toggle('on', on);
+  b.setAttribute('aria-pressed', String(on));
+  b.setAttribute('aria-label', on ? 'Bỏ yêu thích' : 'Thêm vào yêu thích');
+}
+function toggleFav() {
+  if (!cur) return;
+  const { slug, m } = cur;
+  let f = store.get('rm_fav', []);
+  if (f.some(x => x.slug === slug)) f = f.filter(x => x.slug !== slug);
+  else f.unshift({ slug, name: m.name, thumb: thumbOf(m), badge: String(m.current_episode || '').trim(), sub: m.original_name || '', q: String(m.quality || '').trim() });
+  store.set('rm_fav', f.slice(0, 200));
+  syncFav();
+}
+
+function renderServers() {
+  const el = $('#servers');
+  if (cur.eps.length < 2) { el.hidden = true; return; }
+  el.innerHTML = cur.eps.map((s, i) =>
+    '<button class="chip" data-s="' + i + '" aria-pressed="' + (i === cur.sIdx) + '">' + esc(s.server_name || ('Server ' + (i + 1))) + '</button>').join('');
+}
+function renderEps() {
+  $('#eps').innerHTML = cur.eps[cur.sIdx].items.map((it, i) =>
+    '<button class="ep" data-e="' + i + '" aria-pressed="' + (i === cur.eIdx) + '" title="' + esc(epLabel(it.name)) + '">' + esc(String(it.name || i + 1)) + '</button>').join('');
+}
+function updateNow() {
+  const sv = cur.eps[cur.sIdx], it = sv.items[cur.eIdx];
+  $('#now').textContent = epLabel(it.name) + (sv.server_name ? ' · ' + sv.server_name : '');
+  $('#prev').disabled = cur.eIdx <= 0;
+  $('#next').disabled = cur.eIdx >= sv.items.length - 1;
+}
+function step(d) {
+  const n = cur.eIdx + d;
+  if (n < 0 || n >= cur.eps[cur.sIdx].items.length) return;
+  select(cur.sIdx, n, true);
+}
+function select(s, e, doPlay) {
+  cur.sIdx = s; cur.eIdx = e;
+  renderServers(); renderEps(); updateNow();
+  if (doPlay) play(); else setIdle();
+}
+
+function setIdle() {
+  playToken++;
+  stopPlayer();
+  cur.playing = false;
+  const p = $('#player');
+  p.className = 'player idle';
+  p.innerHTML = '<button class="play" id="playBtn" aria-label="Phát">' + ICON.play + '</button>';
+  $('#playBtn').onclick = play;
+  const a = $('#alt'); if (a) a.innerHTML = '';
+}
+
+function msgHtml(text, url) {
+  return '<div class="pmsg"><span>' + esc(text) + '</span>' +
+    (url ? '<a class="btn" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Mở ở tab mới</a>' : '') + '</div>';
+}
+
+function renderAlt(m3, em, mode) {
+  const a = $('#alt'); if (!a) return;
+  const parts = [];
+  if (m3 && em) {
+    parts.push('<div class="chips" role="group" aria-label="Trình phát">' +
+      '<button class="chip" data-mode="hls" aria-pressed="' + (mode === 'hls') + '">Luồng trực tiếp</button>' +
+      '<button class="chip" data-mode="embed" aria-pressed="' + (mode === 'embed') + '">Trình phát dự phòng</button></div>');
+  }
+  const open = mode === 'embed' ? em : (m3 || em);
+  if (open) parts.push('<a class="link" href="' + esc(open) + '" target="_blank" rel="noopener noreferrer">Mở trình phát ở tab mới</a>');
+  a.innerHTML = parts.join('');
+}
+
+function mountEmbed(box, url) {
+  const f = document.createElement('iframe');
+  f.src = url;
+  f.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
+  f.allowFullscreen = true;
+  f.setAttribute('allowfullscreen', '');
+  f.title = 'Trình phát phim';
+  box.append(f);
+}
+
+async function mountHls(box, url, token, onFail) {
+  const v = document.createElement('video');
+  v.controls = true; v.autoplay = true; v.playsInline = true;
+  v.setAttribute('playsinline', '');
+  box.append(v);
+  if (v.canPlayType('application/vnd.apple.mpegurl')) {
+    v.addEventListener('error', onFail, { once: true });
+    v.src = url;
+    v.play().catch(() => {});
+    return;
+  }
+  try { await loadHls(); } catch (e) { if (token === playToken) onFail(); return; }
+  if (token !== playToken) return;
+  if (!window.Hls || !window.Hls.isSupported()) { onFail(); return; }
+  hls = new window.Hls();
+  hls.on(window.Hls.Events.ERROR, (_, d) => { if (d && d.fatal) onFail(); });
+  hls.loadSource(url);
+  hls.attachMedia(v);
+  v.play().catch(() => {});
+}
+
+function saveHistory(it) {
+  const { slug, m, eps, sIdx } = cur;
+  const h = store.get('rm_hist', []).filter(x => x.slug !== slug);
+  h.unshift({
+    slug, name: m.name, thumb: thumbOf(m), badge: epLabel(it.name), sub: m.original_name || '',
+    q: '', server: eps[sIdx].server_name || '', epSlug: it.slug, epName: it.name, t: Date.now()
+  });
+  store.set('rm_hist', h.slice(0, 40));
+}
+
+async function play() {
+  if (!cur) return;
+  const sv = cur.eps[cur.sIdx], it = sv && sv.items[cur.eIdx];
+  if (!it) return;
+  const m3 = safeUrl(it.m3u8), em = safeUrl(it.embed);
+  stopPlayer();
+  const token = ++playToken;
+  cur.playing = true;
+  const box = $('#player');
+  box.className = 'player';
+  let mode = cur.mode;
+  if (mode === 'embed' && !em) mode = null;
+  if (mode === 'hls' && !m3) mode = null;
+  if (!mode) mode = m3 ? 'hls' : (em ? 'embed' : null);
+  renderAlt(m3, em, mode);
+  saveHistory(it);
+  if (!mode) { box.innerHTML = msgHtml('Tập này chưa có link phát. Thử server khác.'); return; }
+  if (mode === 'embed') { mountEmbed(box, em); return; }
+  await mountHls(box, m3, token, () => {
+    if (token !== playToken) return;
+    stopPlayer();
+    if (em) { renderAlt(m3, em, 'embed'); mountEmbed(box, em); }
+    else box.innerHTML = msgHtml('Không phát được luồng này. Thử mở ở tab mới hoặc chọn server khác.', m3);
+  });
+}
+
+/* ---------- Điều hướng ---------- */
+const tabsEl = $('#tabs');
+tabsEl.innerHTML = TABS.map(t => '<a class="tab" href="#' + t.id + '" data-id="' + t.id + '">' + esc(t.label) + '</a>').join('');
+function setActive(key) {
+  let active = null;
+  tabsEl.querySelectorAll('.tab').forEach(a => {
+    if (a.dataset.id === key) { a.setAttribute('aria-current', 'page'); active = a; }
+    else a.removeAttribute('aria-current');
+  });
+  if (active) active.scrollIntoView({ inline: 'center', block: 'nearest' });
+}
+
+function parseHash() {
+  const h = location.hash.replace(/^#/, '');
+  const i = h.indexOf('/');
+  const kind = (i < 0 ? h : h.slice(0, i)) || 'home';
+  let arg = i < 0 ? '' : h.slice(i + 1);
+  try { arg = decodeURIComponent(arg); } catch (e) { /* giữ nguyên */ }
+  return { kind, arg, key: kind + (arg ? '/' + arg : '') };
+}
+
+const qInput = $('#q');
+function show(kind, arg) {
+  const key = kind + (arg ? '/' + arg : '');
+  listKey = key;
+  setActive(key);
+  window.scrollTo(0, 0);
+  if (kind !== 'search') qInput.value = '';
+  const tab = TABS.find(t => t.id === key);
+  if (kind === 'home') mountList({ title: 'Mới cập nhật', endpoint: '/films/phim-moi-cap-nhat', continueRow: true });
+  else if (kind === 'list' && arg) mountList({ title: tab ? tab.label : 'Danh sách', endpoint: '/films/danh-sach/' + encodeURIComponent(arg) });
+  else if (kind === 'country' && arg) mountList({ title: tab ? tab.label : 'Quốc gia', endpoint: '/films/quoc-gia/' + encodeURIComponent(arg) });
+  else if (kind === 'search' && arg) { qInput.value = arg; mountList({ title: 'Kết quả cho “' + arg + '”', endpoint: '/films/search?keyword=' + encodeURIComponent(arg) }); }
+  else if (kind === 'fav') mountLocal('Yêu thích', store.get('rm_fav', []), 'Chưa có phim yêu thích. Mở một phim và bấm biểu tượng trái tim để lưu.');
+  else if (kind === 'history') mountLocal('Đã xem', store.get('rm_hist', []), 'Bạn chưa xem phim nào trong ứng dụng này.', 'rm_hist');
+  else { listKey = 'home'; setActive('home'); mountList({ title: 'Mới cập nhật', endpoint: '/films/phim-moi-cap-nhat', continueRow: true }); }
+}
+
+function route() {
+  const { kind, arg, key } = parseHash();
+  if (kind === 'film' && arg) {
+    if (!listKey) show('home', '');
+    openFilm(arg);
+    return;
+  }
+  closeFilm();
+  if (key !== listKey || kind === 'fav' || kind === 'history') show(kind, arg);
+  else if (kind === 'home') refreshContinue();
+}
+
+window.addEventListener('hashchange', () => { navCount++; route(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !film.hidden) closeUi(); });
+$('#searchForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const q = qInput.value.trim();
+  if (!q) return;
+  qInput.blur();
+  location.hash = '#search/' + encodeURIComponent(q);
+});
+
+route();
+})();
+</script>
+</body>
+</html>
